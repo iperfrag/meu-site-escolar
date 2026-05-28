@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Localização – Fundação Adventista</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --azul-fundo:   #070d2b;
+      --azul-secao:   #0c1338;
+      --azul-card:    #0f1a45;
+      --azul-mapa:    #091030;
+      --amarelo:      #f0c800;
+      --branco:       #ffffff;
+      --cinza:        #9aa3c2;
+      --borda:        rgba(240,200,0,0.15);
+    }
+
+    html, body { width: 100%; }
+
+    body {
+      font-family: 'Open Sans', sans-serif;
+      background: var(--azul-fundo);
+      color: var(--branco);
+      min-width: 960px;
+    }
+
+    /* ════════════════════════════════════
+       SEÇÃO: ONDE ESTAMOS
+    ════════════════════════════════════ */
+    .onde-estamos {
+      background: var(--azul-secao);
+      padding: 52px 80px 56px;
+      width: 100%;
+    }
+
+    .label-topo {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--amarelo);
+      margin-bottom: 8px;
+    }
+
+    .titulo-loc {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 2.8rem;
+      font-weight: 900;
+      color: var(--branco);
+      margin-bottom: 36px;
+      line-height: 1;
+    }
+
+    .localizacao-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.1fr;
+      gap: 56px;
+      align-items: center;
+    }
+
+    /* Endereço */
+    .endereco-linha {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+    }
+
+    .pin-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-top: 2px;
+    }
+
+    .pin-svg {
+      width: 28px;
+      height: 28px;
+      fill: var(--amarelo);
+      flex-shrink: 0;
+    }
+
+    .pin-line {
+      width: 2px;
+      height: 28px;
+      background: linear-gradient(to bottom, var(--amarelo), transparent);
+      margin-top: 2px;
+    }
+
+    .cidade-nome {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--branco);
+      margin-bottom: 10px;
+    }
+
+    .endereco-texto {
+      font-size: 0.88rem;
+      color: var(--cinza);
+      line-height: 1.9;
+    }
+
+    /* Mapa */
+    .mapa-container {
+      width: 100%;
+      height: 230px;
+      background: var(--azul-mapa);
+      border-radius: 10px;
+      border: 1px solid rgba(100,130,255,0.2);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .mapa-svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Pulsação do marcador */
+    @keyframes pulsar {
+      0%   { r: 7;  opacity: 1; }
+      100% { r: 18; opacity: 0; }
+    }
+    .pulse-ring { animation: pulsar 2s ease-out infinite; }
+    @keyframes pulsar2 {
+      0%   { r: 7;  opacity: 0.8; }
+      100% { r: 22; opacity: 0; }
+    }
+    .pulse-ring2 { animation: pulsar2 2s ease-out infinite 0.6s; }
+
+    /* ════════════════════════════════════
+       RODAPÉ
+    ════════════════════════════════════ */
+    footer {
+      background: var(--azul-fundo);
+      border-top: 1px solid rgba(255,255,255,0.06);
+      padding: 44px 80px 0;
+      width: 100%;
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0;
+      margin-bottom: 36px;
+    }
+
+    .footer-col {
+      padding-right: 32px;
+      border-right: 1px solid rgba(255,255,255,0.06);
+      padding-left: 0;
+    }
+    .footer-col:first-child { padding-left: 0; }
+    .footer-col:last-child  { border-right: none; padding-right: 0; padding-left: 32px; }
+    .footer-col:nth-child(2),
+    .footer-col:nth-child(3) { padding-left: 32px; }
+
+    .col-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .col-icone {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(240,200,0,0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .col-icone svg {
+      width: 18px;
+      height: 18px;
+      fill: var(--amarelo);
+    }
+
+    .col-titulo {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--amarelo);
+    }
+
+    .footer-col ul {
+      list-style: none;
+      padding-left: 52px; /* alinha com texto após ícone */
+    }
+
+    .footer-col ul li {
+      margin-bottom: 9px;
+    }
+
+    .footer-col ul li a {
+      text-decoration: none;
+      color: var(--cinza);
+      font-size: 0.85rem;
+      transition: color 0.2s;
+    }
+    .footer-col ul li a:hover { color: var(--amarelo); }
+
+    .contato-bloco {
+      padding-left: 52px;
+      font-size: 0.85rem;
+      color: var(--cinza);
+      line-height: 1.95;
+    }
+
+    /* Rodapé inferior */
+    .footer-bottom {
+      border-top: 1px solid rgba(255,255,255,0.06);
+      padding: 18px 0 22px;
+      display: flex;
+      align-items: center;
+    }
+
+    .logo-adventista {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-badge {
+      width: 34px;
+      height: 34px;
+    }
+
+    .logo-texto {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.6rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--cinza);
+      line-height: 1.4;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════
+     ONDE ESTAMOS
+══════════════════════════════════════ -->
+<section class="onde-estamos">
+  <p class="label-topo">Onde estamos</p>
+  <h1 class="titulo-loc">Localização</h1>
+
+  <div class="localizacao-grid">
+
+    <!-- Endereço -->
+    <div>
+      <div class="endereco-linha">
+        <div class="pin-wrap">
+          <svg class="pin-svg" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5S10.62 6.5 12 6.5s2.5 1.12 2.5 2.5S13.38 11.5 12 11.5z"/>
+          </svg>
+          <div class="pin-line"></div>
+        </div>
+        <div>
+          <p class="cidade-nome">Sairé – PE</p>
+          <p class="endereco-texto">
+            Rodovia BR 232, KM 91 – INSURREIÇÃO<br>
+            CEP: 55.895-000
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mapa estilizado -->
+    <div class="mapa-container">
+      <svg class="mapa-svg" viewBox="0 0 560 230" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#1a2a6c" stop-opacity="1"/>
+            <stop offset="100%" stop-color="#070d2b" stop-opacity="1"/>
+          </radialGradient>
+          <filter id="blur2">
+            <feGaussianBlur stdDeviation="2"/>
+          </filter>
+        </defs>
+
+        <!-- Fundo -->
+        <rect width="560" height="230" fill="url(#glow)"/>
+
+        <!-- Grade de quadras -->
+        <g stroke="#1c2e6a" stroke-width="0.8" fill="none">
+          <line x1="0"   y1="38"  x2="560" y2="38"/>
+          <line x1="0"   y1="76"  x2="560" y2="76"/>
+          <line x1="0"   y1="114" x2="560" y2="114"/>
+          <line x1="0"   y1="152" x2="560" y2="152"/>
+          <line x1="0"   y1="190" x2="560" y2="190"/>
+          <line x1="70"  y1="0"   x2="70"  y2="230"/>
+          <line x1="140" y1="0"   x2="140" y2="230"/>
+          <line x1="210" y1="0"   x2="210" y2="230"/>
+          <line x1="280" y1="0"   x2="280" y2="230"/>
+          <line x1="350" y1="0"   x2="350" y2="230"/>
+          <line x1="420" y1="0"   x2="420" y2="230"/>
+          <line x1="490" y1="0"   x2="490" y2="230"/>
+        </g>
+
+        <!-- Quadras (blocos preenchidos) -->
+        <g fill="#0d1a4a" opacity="0.7">
+          <rect x="72"  y="40"  width="66" height="34"/>
+          <rect x="72"  y="78"  width="66" height="34"/>
+          <rect x="142" y="40"  width="66" height="34"/>
+          <rect x="142" y="116" width="66" height="34"/>
+          <rect x="282" y="40"  width="66" height="34"/>
+          <rect x="282" y="116" width="66" height="34"/>
+          <rect x="352" y="78"  width="66" height="34"/>
+          <rect x="422" y="40"  width="66" height="34"/>
+          <rect x="422" y="116" width="66" height="34"/>
+          <rect x="72"  y="154" width="66" height="34"/>
+          <rect x="212" y="154" width="66" height="34"/>
+          <rect x="352" y="154" width="136" height="34"/>
+        </g>
+
+        <!-- BR-232 (diagonal principal) -->
+        <line x1="0" y1="195" x2="560" y2="38" stroke="#f0c800" stroke-width="3.5" opacity="0.85"/>
+        <!-- Rua secundária horizontal -->
+        <line x1="0" y1="114" x2="560" y2="114" stroke="#3a4f9a" stroke-width="2"/>
+        <!-- Rua vertical secundária -->
+        <line x1="280" y1="0" x2="280" y2="230" stroke="#3a4f9a" stroke-width="2"/>
+
+        <!-- Label BR 232 -->
+        <rect x="16" y="167" width="62" height="16" rx="3" fill="#f0c800" opacity="0.15"/>
+        <text x="19" y="179" fill="#f0c800" font-size="9" font-family="Montserrat,sans-serif" font-weight="700" opacity="0.9">BR-232</text>
+
+        <!-- Label Sairé -->
+        <text x="340" y="108" fill="#8899cc" font-size="8" font-family="Open Sans,sans-serif" opacity="0.7">Sairé</text>
+
+        <!-- Pulsação do marcador -->
+        <circle class="pulse-ring2" cx="370" cy="120" r="7" fill="none" stroke="#f0c800" stroke-width="1.5"/>
+        <circle class="pulse-ring"  cx="370" cy="120" r="7" fill="none" stroke="#f0c800" stroke-width="1.5"/>
+
+        <!-- Marcador (pin) -->
+        <ellipse cx="370" cy="132" rx="5" ry="2" fill="#000" opacity="0.3" filter="url(#blur2)"/>
+        <path d="M370 102 C365 102 361 106 361 111 C361 118 370 128 370 128 C370 128 379 118 379 111 C379 106 375 102 370 102 Z"
+              fill="#f0c800"/>
+        <circle cx="370" cy="111" r="3.5" fill="#070d2b"/>
+
+        <!-- Marcador secundário (Insurreição) -->
+        <path d="M220 155 C217 155 214 158 214 161 C214 165 220 171 220 171 C220 171 226 165 226 161 C226 158 223 155 220 155 Z"
+              fill="#f0c800" opacity="0.6"/>
+        <circle cx="220" cy="161" r="2.5" fill="#070d2b"/>
+      </svg>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════
+     RODAPÉ
+══════════════════════════════════════ -->
+<footer>
+  <div class="footer-grid">
+
+    <!-- LINKS -->
+    <div class="footer-col">
+      <div class="col-header">
+        <div class="col-icone">
+          <svg viewBox="0 0 24 24"><path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z"/></svg>
+        </div>
+        <span class="col-titulo">Links</span>
+      </div>
+      <ul>
+        <li><a href="#">A Rede</a></li>
+        <li><a href="#">Nossa História</a></li>
+        <li><a href="#">Proposta Educacional</a></li>
+      </ul>
+    </div>
+
+    <!-- ACESSO RÁPIDO -->
+    <div class="footer-col">
+      <div class="col-header">
+        <div class="col-icone">
+          <svg viewBox="0 0 24 24"><path d="M4 6h16v2H4zm0 5h16v2H4zm0 5h16v2H4z"/></svg>
+        </div>
+        <span class="col-titulo">Acesso Rápido</span>
+      </div>
+      <ul>
+        <li><a href="#">Home</a></li>
+        <li><a href="#">Matrículas</a></li>
+        <li><a href="#">Tour Visual</a></li>
+      </ul>
+    </div>
+
+    <!-- CONCONEXÕES -->
+    <div class="footer-col">
+      <div class="col-header">
+        <div class="col-icone">
+          <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>
+        </div>
+        <span class="col-titulo">Conconexões</span>
+      </div>
+      <ul>
+        <li><a href="#">Casa Publicadora Brasileira</a></li>
+        <li><a href="#">Portal Adventista</a></li>
+        <li><a href="#">Portal Esperança</a></li>
+        <li><a href="#">Rede Novo Tempo</a></li>
+      </ul>
+    </div>
+
+    <!-- CONTATOS -->
+    <div class="footer-col">
+      <div class="col-header">
+        <div class="col-icone">
+          <svg viewBox="0 0 24 24"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
+        </div>
+        <span class="col-titulo">Contatos</span>
+      </div>
+      <p class="contato-bloco">
+        BR 232, KM 91 – Insurreição<br>
+        Sairé-PE<br>
+        CEP: 55.695-000<br>
+        Telefone: (81) 99896-0154
+      </p>
+    </div>
+
+  </div><!-- /footer-grid -->
+
+  <!-- Barra inferior -->
+  <div class="footer-bottom">
+    <div class="logo-adventista">
+      <svg class="logo-badge" viewBox="0 0 34 34" xmlns="http://www.w3.org/2000/svg">
+        <rect width="34" height="34" rx="4" fill="#f0c800"/>
+        <path d="M17 6 L8 26 L17 22 L26 26 Z" fill="#070d2b"/>
+        <path d="M17 6 L17 22 L26 26 Z" fill="#070d2b" opacity="0.55"/>
+      </svg>
+      <span class="logo-texto">Fundação<br>Adventista</span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
